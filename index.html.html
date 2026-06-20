@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Career Compass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16181D; --ink-soft:#1E2027; --parchment:#FAF7F0;
+    --amber:#E8873A; --sage:#7A9B8A; --slate:#8B92A0; --border:#2B2E35;
+    --serif:'Fraunces', Georgia, serif;
+    --sans:'Space Grotesk', system-ui, sans-serif;
+    --mono:'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; font-family:var(--sans); }
+  .page { width:100%; min-height:100vh; }
+  .hidden { display:none !important; }
+
+  .ca-fade { animation: caFadeIn .5s ease both; }
+  @keyframes caFadeIn { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+  .ca-pulse-dot { animation: caPulse 1.6s ease-in-out infinite; }
+  @keyframes caPulse { 0%,100%{opacity:.4; transform:scale(1);} 50%{opacity:1; transform:scale(1.15);} }
+  .ca-typing span { animation: caTypeBlink 1.2s infinite; display:inline-block; }
+  .ca-typing span:nth-child(2){ animation-delay:.2s; }
+  .ca-typing span:nth-child(3){ animation-delay:.4s; }
+  @keyframes caTypeBlink { 0%,80%,100%{opacity:.25;} 40%{opacity:1;} }
+  .ca-peer-card { transition: border-color .2s ease, transform .2s ease; cursor:pointer; }
+  .ca-peer-card:hover { transform: translateX(2px); }
+  .ca-btn-primary { transition: transform .15s ease, box-shadow .15s ease; }
+  .ca-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(232,135,58,0.35); }
+  .ca-btn-primary:active { transform: translateY(0); }
+  .ca-input:focus { border-color: var(--amber) !important; }
+  .ca-scroll::-webkit-scrollbar { width:5px; }
+  .ca-scroll::-webkit-scrollbar-thumb { background:#3A3D45; border-radius:4px; }
+  @media (prefers-reduced-motion: reduce) {
+    .ca-fade, .ca-pulse-dot, .ca-typing span, .mic-pulse-ring, .wave-indicator span { animation:none !important; }
+  }
+
+  /* INTRO */
+  .intro-page {
+    min-height:100vh; background:var(--ink); position:relative; overflow:hidden;
+    display:flex; justify-content:center; padding:0 18px;
+  }
+  .intro-grid {
+    position:absolute; inset:0;
+    background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+                       linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 28px 28px; pointer-events:none;
+  }
+  .intro-inner { position:relative; max-width:600px; width:100%; padding:64px 0; }
+  .top-row { display:flex; align-items:center; gap:8px; margin-bottom:28px; }
+  .marker-dot { width:8px; height:8px; border-radius:50%; background:var(--amber); box-shadow:0 0 0 4px rgba(232,135,58,0.18); display:inline-block; }
+  .marker-dot-small { width:6px; height:6px; border-radius:50%; background:var(--amber); display:inline-block; }
+  .eyebrow { font-family:var(--mono); font-size:11px; letter-spacing:3px; color:var(--slate); font-weight:500; }
+
+  .hero-title { font-family:var(--serif); font-size:46px; font-weight:600; line-height:1.12; color:var(--parchment); margin:0 0 20px; }
+  .hero-title-accent { color:var(--amber); font-style:italic; }
+  .hero-sub { font-size:16px; line-height:1.65; color:#B7BAC2; max-width:460px; margin:0 0 36px; }
+
+  .route-strip { display:flex; align-items:center; margin-bottom:40px; overflow-x:auto; padding-bottom:4px; }
+  .route-stop { display:flex; align-items:center; flex-shrink:0; }
+  .route-stop-dot { width:5px; height:5px; border-radius:50%; background:var(--slate); flex-shrink:0; }
+  .route-stop-label { font-family:var(--mono); font-size:10.5px; color:#9499A3; margin-left:6px; margin-right:10px; white-space:nowrap; }
+  .route-stop-line { width:18px; height:1px; background:var(--border); margin-right:10px; }
+
+  .cta-btn {
+    background:var(--amber); color:var(--ink); border:none; border-radius:8px;
+    padding:15px 28px; font-size:15px; font-family:var(--sans); font-weight:600;
+    cursor:pointer; display:inline-flex; align-items:center; gap:10px;
+  }
+  .note { font-family:var(--mono); font-size:11px; color:#666B75; margin-top:14px; letter-spacing:0.4px; }
+
+  /* CHAT */
+  .chat-page { min-height:100vh; background:var(--parchment); display:flex; justify-content:center; align-items:center; padding:24px 14px; }
+  .chat-shell {
+    width:100%; max-width:580px; height:86vh; background:var(--ink); border-radius:14px;
+    display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.25);
+  }
+  .chat-header { display:flex; align-items:center; gap:10px; padding:16px 20px 12px; }
+  .chat-header-left { display:flex; align-items:center; gap:8px; }
+  .chat-header-title { font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--parchment); }
+  .chat-header-meta { font-family:var(--mono); font-size:11px; color:var(--slate); margin-left:auto; }
+  .progress-track { height:2px; background:var(--border); margin:0 20px; }
+  .progress-fill { height:2px; background:var(--amber); transition:width .5s ease; width:12%; }
+
+  .chat-body { flex:1; overflow-y:auto; padding:20px 18px 28px; display:flex; flex-direction:column; gap:14px; }
+  .ai-row { display:flex; gap:8px; align-items:flex-start; }
+  .user-row { display:flex; justify-content:flex-end; }
+  .ai-marker { color:var(--amber); font-size:11px; margin-top:6px; flex-shrink:0; }
+  .ai-bubble {
+    background:var(--ink-soft); border:1px solid var(--border); border-radius:3px 14px 14px 14px;
+    padding:11px 15px; max-width:82%; font-size:14.5px; color:#E8E6E0; line-height:1.6;
+  }
+  .ai-bubble p, .user-bubble p { margin:0 0 6px; }
+  .ai-bubble p:last-child, .user-bubble p:last-child { margin-bottom:0; }
+  .user-bubble {
+    background:var(--amber); border-radius:14px 3px 14px 14px; padding:11px 15px;
+    max-width:78%; font-size:14.5px; color:var(--ink); font-weight:500; line-height:1.6;
+  }
+  .chat-input-row { display:none; }
+  .option-row { display:flex; flex-direction:column; gap:7px; margin-left:19px; }
+  .option-btn {
+    background:var(--ink-soft); border:1.5px solid var(--border); color:#E8E6E0;
+    font-family:var(--sans); font-size:13.5px; font-weight:500; text-align:left;
+    padding:10px 14px; border-radius:8px; cursor:pointer; transition: border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .option-btn:hover { border-color:var(--amber); background:#23262e; transform:translateX(2px); }
+  .option-btn:active { transform:translateX(0); }
+
+  /* VOICE UI */
+  .mute-btn {
+    background:none; border:1px solid var(--border); border-radius:7px; width:30px; height:30px;
+    font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; transition: border-color .15s ease, background .15s ease;
+  }
+  .mute-btn:hover { border-color:var(--amber); background:rgba(232,135,58,0.08); }
+  .mute-btn-light { border-color:#D8D2C4; }
+  .mute-btn-light:hover { border-color:var(--amber); }
+
+  .mic-btn {
+    background:transparent; border:1.5px dashed var(--border); color:var(--slate);
+    font-family:var(--sans); font-size:13px; font-weight:500; text-align:left;
+    padding:9px 14px; border-radius:8px; cursor:pointer; position:relative;
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .mic-btn:hover { border-color:var(--amber); color:var(--amber); }
+  .mic-listening {
+    border-style:solid; border-color:var(--amber); color:var(--amber); background:rgba(232,135,58,0.08);
+  }
+  .mic-pulse-ring {
+    display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--amber);
+    margin-right:6px; animation: caPulse 1s ease-in-out infinite; vertical-align:middle;
+  }
+
+  .wave-indicator {
+    display:inline-flex; align-items:center; gap:2px; margin-left:8px; vertical-align:middle; height:12px;
+  }
+  .wave-indicator span {
+    width:2.5px; height:6px; background:var(--amber); border-radius:2px;
+    animation: caWave 0.9s ease-in-out infinite;
+  }
+  .wave-indicator span:nth-child(1) { animation-delay: 0s; }
+  .wave-indicator span:nth-child(2) { animation-delay: 0.15s; }
+  .wave-indicator span:nth-child(3) { animation-delay: 0.3s; }
+  .wave-indicator span:nth-child(4) { animation-delay: 0.45s; }
+  @keyframes caWave { 0%,100% { height:4px; } 50% { height:12px; } }
+
+  .replay-btn {
+    background:none; border:1px solid #D8D2C4; color:#8B7E5E; font-family:var(--mono); font-size:10.5px;
+    padding:3px 9px; border-radius:6px; cursor:pointer; margin-left:8px; vertical-align:middle;
+  }
+  .replay-btn:hover { border-color:var(--amber); color:var(--amber); }
+
+  /* RESULTS */
+  .results-page { min-height:100vh; background:var(--parchment); display:flex; justify-content:center; padding:20px 16px 60px; }
+  .results-inner { max-width:620px; width:100%; }
+  .results-header { padding-top:28px; margin-bottom:8px; }
+  .results-title { font-family:var(--serif); font-size:30px; font-weight:600; color:var(--ink); margin:0 0 14px; line-height:1.2; }
+  .mentor-nudge {
+    font-family:var(--serif); font-style:italic; font-size:16.5px; color:#4A4E58; line-height:1.6;
+    border-left:2px solid var(--amber); padding-left:16px; margin:0 0 8px;
+  }
+
+  .route-line-wrap { position:relative; margin-top:36px; padding-left:4px; }
+  .route-line {
+    position:absolute; left:11px; top:6px; bottom:30px; width:1.5px;
+    background:repeating-linear-gradient(to bottom, #D8D2C4 0, #D8D2C4 4px, transparent 4px, transparent 9px);
+  }
+
+  .section { display:flex; gap:18px; margin-bottom:30px; position:relative; }
+  .section-dot { width:23px; height:23px; border-radius:50%; background:var(--parchment); border:2px solid var(--amber); flex-shrink:0; margin-top:2px; }
+  .section-body { flex:1; min-width:0; }
+  .section-label { font-family:var(--mono); font-size:10.5px; letter-spacing:2px; color:#A89C7E; margin-bottom:4px; }
+  .section-title { font-family:var(--serif); font-size:19px; font-weight:600; color:var(--ink); margin:0 0 14px; }
+
+  .tag-row { display:flex; flex-wrap:wrap; gap:8px; }
+  .strength-tag {
+    font-family:var(--sans); background:#F0EBDD; color:#6B5B3A; font-size:13px; font-weight:600;
+    padding:6px 14px; border-radius:6px; border:1px solid #E3DBC4;
+  }
+
+  .path-card { display:flex; gap:16px; align-items:flex-start; padding:14px 0; border-bottom:1px solid #E9E3D4; }
+  .path-card:last-child { border-bottom:none; }
+  .path-mono { font-family:var(--mono); font-size:13px; color:var(--amber); font-weight:600; margin-top:2px; flex-shrink:0; }
+  .path-title { font-family:var(--serif); font-size:17px; font-weight:600; color:var(--ink); margin-bottom:4px; }
+  .path-why { font-size:13.5px; color:#5C5F66; line-height:1.5; margin-bottom:6px; }
+  .path-step { font-family:var(--mono); font-size:11px; color:var(--sage); letter-spacing:0.3px; }
+
+  .peer-subtitle { font-size:13.5px; color:#73767E; margin-bottom:14px; line-height:1.5; }
+  .peer-card { background:var(--ink); border-radius:10px; border:1.5px solid var(--border); padding:14px 16px; }
+  .peer-top { display:flex; gap:12px; align-items:center; }
+  .peer-mono { font-family:var(--mono); font-size:10.5px; color:var(--amber); background:rgba(232,135,58,0.12); padding:4px 8px; border-radius:4px; flex-shrink:0; }
+  .peer-name { font-weight:600; font-size:14px; color:var(--parchment); }
+  .peer-years { font-family:var(--mono); font-size:11px; color:var(--slate); font-weight:400; }
+  .peer-now { font-size:12.5px; color:var(--amber); font-weight:500; margin-top:2px; }
+  .peer-chevron { color:var(--slate); font-size:18px; transition:transform .2s ease; margin-left:auto; }
+  .peer-bg { font-size:12.5px; color:#9499A3; margin-top:8px; padding-left:2px; }
+  .peer-expanded { margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+  .peer-path { font-size:13px; color:#C7C9CE; line-height:1.65; margin-bottom:10px; }
+  .peer-insight { font-family:var(--serif); font-style:italic; font-size:14px; color:var(--amber); line-height:1.5; }
+
+  .restart-btn {
+    display:block; margin:10px auto 0; background:transparent; border:1px solid #C9C1AC; border-radius:8px;
+    padding:11px 24px; font-size:12.5px; font-family:var(--mono); color:#73776B; cursor:pointer;
+  }
+
+  @media (max-width:480px){
+    .hero-title { font-size:34px; }
+    .chat-shell { height:90vh; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+/* ====================== DATA ====================== */
+const STAGES = ["Student", "Early Career", "Mid Career", "Career Changer", "Senior / Exec", "Returning"];
+
+const PEER_STORIES = [
+  {
+    name: "Priya S.",
+    background: "Biology grad, tutored kids on weekends, loved teaching",
+    interests: ["education", "science", "technology"],
+    nowRole: "EdTech Product Manager @ Coursera",
+    path: "Taught high school → Built a tutoring app → Khan Academy curriculum lead → Moved into product",
+    insight: "My love for breaking down complex topics became my product superpower.",
+    mono: "EDU·TECH",
+    yearsAgo: 4,
+  },
+  {
+    name: "Marcus T.",
+    background: "Accounting major, played guitar, obsessed with data patterns",
+    interests: ["finance", "music", "data"],
+    nowRole: "Data Scientist @ Spotify",
+    path: "Staff accountant → Self-taught Python → Freelance analyst → Bootcamp → Spotify",
+    insight: "Numbers and music both follow patterns. Once I saw that, the pivot was obvious.",
+    mono: "FIN·DATA",
+    yearsAgo: 6,
+  },
+  {
+    name: "Aisha K.",
+    background: "10 yrs in HR, raised 2 kids, passionate about mental health",
+    interests: ["people", "wellness", "psychology"],
+    nowRole: "Chief People Officer, Series B startup",
+    path: "HR generalist → Certified coach → Built wellness program @ Fortune 500 → VP People → CPO",
+    insight: "The 'soft skills' everyone undervalued turned into my most strategic asset.",
+    mono: "PPL·OPS",
+    yearsAgo: 8,
+  },
+  {
+    name: "Dev R.",
+    background: "CS dropout, built games for fun, knew everyone at local hackathons",
+    interests: ["gaming", "coding", "community"],
+    nowRole: "Founding Engineer, YC-backed gaming startup",
+    path: "Dropped out → Won 3 hackathons → OSS contributor → Freelance dev → Founding engineer",
+    insight: "Community is underrated. Every opportunity came through someone I'd met at an event.",
+    mono: "DEV·GAME",
+    yearsAgo: 2,
+  },
+];
+
+/* ====================== VOICE ENGINE ======================
+   Uses native browser APIs only — SpeechSynthesis (TTS) and
+   SpeechRecognition (STT). No keys, no network, graceful fallback
+   if the browser doesn't support them.
+============================================================= */
+
+const Voice = {
+  ttsSupported: typeof window !== "undefined" && "speechSynthesis" in window,
+  sttSupported: typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window),
+  muted: false,
+  recognizer: null,
+  isListening: false,
+  isSpeaking: false,
+  chosenVoice: null,
+
+  pickVoice() {
+    if (!this.ttsSupported) return;
+    const voices = window.speechSynthesis.getVoices();
+    // Prefer a natural-sounding English voice if available
+    this.chosenVoice =
+      voices.find(v => /en-US/i.test(v.lang) && /female|natural|aria|jenny|samantha/i.test(v.name)) ||
+      voices.find(v => /en-US/i.test(v.lang)) ||
+      voices.find(v => /en/i.test(v.lang)) ||
+      voices[0] || null;
+  },
+
+  speak(text, onEnd) {
+    if (!this.ttsSupported || this.muted || !text) { if (onEnd) onEnd(); return; }
+    window.speechSynthesis.cancel();
+    const clean = text.replace(/[•◆›→↺]/g, "").trim();
+    const utter = new SpeechSynthesisUtterance(clean);
+    if (this.chosenVoice) utter.voice = this.chosenVoice;
+    utter.rate = 1.0;
+    utter.pitch = 1.0;
+    utter.onstart = () => { this.isSpeaking = true; render(); };
+    utter.onend = () => { this.isSpeaking = false; render(); if (onEnd) onEnd(); };
+    utter.onerror = () => { this.isSpeaking = false; render(); if (onEnd) onEnd(); };
+    window.speechSynthesis.speak(utter);
+  },
+
+  stopSpeaking() {
+    if (this.ttsSupported) window.speechSynthesis.cancel();
+    this.isSpeaking = false;
+  },
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.muted) this.stopSpeaking();
+    render();
+  },
+
+  startListening(onResult) {
+    if (!this.sttSupported || this.isListening) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    this.recognizer = new SR();
+    this.recognizer.lang = "en-US";
+    this.recognizer.interimResults = false;
+    this.recognizer.maxAlternatives = 1;
+
+    this.recognizer.onstart = () => { this.isListening = true; render(); };
+    this.recognizer.onresult = (e) => {
+      const transcript = e.results[0][0].transcript;
+      onResult(transcript);
+    };
+    this.recognizer.onerror = () => { this.isListening = false; render(); };
+    this.recognizer.onend = () => { this.isListening = false; render(); };
+
+    try { this.recognizer.start(); } catch (e) { this.isListening = false; }
+  },
+
+  stopListening() {
+    if (this.recognizer) { try { this.recognizer.stop(); } catch (e) {} }
+    this.isListening = false;
+  },
+};
+
+if (Voice.ttsSupported) {
+  window.speechSynthesis.onvoiceschanged = () => Voice.pickVoice();
+  Voice.pickVoice();
+}
+
+// Matches free-speech transcripts back to the closest scripted option
+// using simple keyword overlap — keeps the demo deterministic even with voice input.
+function matchTranscriptToOption(transcript, options) {
+  const t = transcript.toLowerCase();
+  let best = null, bestScore = 0;
+  for (const opt of options) {
+    const words = opt.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 2);
+    let score = 0;
+    for (const w of words) if (t.includes(w)) score++;
+    if (score > bestScore) { bestScore = score; best = opt; }
+  }
+  return bestScore > 0 ? best : options[0];
+}
+
+const CONVO_SCRIPT = [
+  {
+    key: "stage",
+    prompt: "Where are you at right now? Student, mid-career, switching paths, or something else entirely?",
+    options: ["Student", "Early career, feeling stuck", "Mid-career, want a change", "Career changer", "Returning to work"],
+  },
+  {
+    key: "background",
+    prompt: "Got it. Now tell me a bit about your background — what have you studied or worked on so far?",
+    options: ["Tech / Engineering", "Business / Finance", "Arts / Design / Writing", "Science / Healthcare", "People / Education / HR"],
+  },
+  {
+    key: "interest",
+    prompt: "Nice. Outside of work or class, what do you actually enjoy doing — hobbies, side projects, anything you lose track of time doing?",
+    options: ["Building / making things", "Helping or teaching people", "Numbers, patterns, data", "Creative expression", "Organizing & leading groups"],
+  },
+  {
+    key: "blocker",
+    prompt: "Last one — what's the biggest thing holding you back right now? Be honest, this stays between us.",
+    options: ["Not sure what I'm good at", "Don't know how to start", "Fear of the wrong choice", "Lack of confidence", "Don't have the right network"],
+  },
+];
+
+// Maps combinations of answers to a tailored advice profile.
+// In a real product this is where your trained model / matching engine plugs in.
+function buildAdviceFromAnswers(answers) {
+  const { stage, background, interest, blocker } = answers;
+
+  const profiles = {
+    "Tech / Engineering|Building / making things": {
+      core_strengths: ["Systems thinking", "Hands-on building", "Problem decomposition"],
+      interest_tags: ["coding", "gaming", "community"],
+      suggested_paths: [
+        { title: "Software / Product Engineer", why: "You think in systems and like seeing things work end to end.", first_step: "Ship one small public project this month." },
+        { title: "Founding Engineer (early startup)", why: "Builders who move fast thrive in 0-to-1 environments.", first_step: "Find 2 startups hiring founding engineers and reach out directly." },
+        { title: "Developer Advocate", why: "Combines your technical depth with explaining things clearly.", first_step: "Write one technical post explaining something you recently learned." },
+      ],
+      mentor_nudge: "You don't need permission to build. The people who get hired fastest in tech are the ones who already shipped something — even something small.",
+    },
+    "Business / Finance|Numbers, patterns, data": {
+      core_strengths: ["Analytical reasoning", "Pattern recognition", "Structured thinking"],
+      interest_tags: ["finance", "data", "strategy"],
+      suggested_paths: [
+        { title: "Data Analyst / Data Scientist", why: "Your finance background gives you business context most analysts lack.", first_step: "Learn SQL + one Python data library, build a small analysis project." },
+        { title: "Strategy / Ops at a startup", why: "Pattern-spotters who understand numbers are rare and valuable early.", first_step: "Reach out to 3 early-stage founders and offer a free analysis." },
+        { title: "Venture / Investment Analyst", why: "Combines financial fluency with pattern recognition across companies.", first_step: "Start a public log analyzing 1 company per week." },
+      ],
+      mentor_nudge: "Numbers without a story don't move people. Your edge is connecting the pattern to the 'so what' — lean into that.",
+    },
+    "Arts / Design / Writing|Creative expression": {
+      core_strengths: ["Visual or verbal storytelling", "Originality", "Emotional resonance"],
+      interest_tags: ["design", "writing", "media"],
+      suggested_paths: [
+        { title: "Product / Brand Designer", why: "Your creative instincts translate directly into how products feel.", first_step: "Redesign one app you use daily and post the before/after." },
+        { title: "Content / Brand Strategist", why: "Storytelling is the scarce skill behind every great brand.", first_step: "Write 3 pieces in the voice of a brand you admire." },
+        { title: "Creative Technologist", why: "Bridges your creative eye with emerging tools — high demand, low supply.", first_step: "Pick one new AI creative tool and make something with it this week." },
+      ],
+      mentor_nudge: "Your taste is your asset. Most people can execute — fewer people know what 'good' actually looks like. That's worth more than you think.",
+    },
+    "Science / Healthcare|Helping or teaching people": {
+      core_strengths: ["Empathetic communication", "Scientific rigor", "Patience with complexity"],
+      interest_tags: ["education", "science", "wellness"],
+      suggested_paths: [
+        { title: "Health/EdTech Product roles", why: "You understand both the science and the human side of care.", first_step: "Find one healthtech/edtech startup and study their product deeply." },
+        { title: "Clinical Educator / Trainer", why: "Your scientific background plus a gift for teaching is rare and valued.", first_step: "Offer to run one free workshop in your area of expertise." },
+        { title: "Science Communicator", why: "The world badly needs people who can translate science clearly and kindly.", first_step: "Start a weekly short-form post explaining one science concept simply." },
+      ],
+      mentor_nudge: "Don't see 'science' and 'people skills' as separate tracks. The rarest professionals have both — you already do.",
+    },
+    "People / Education / HR|Organizing & leading groups": {
+      core_strengths: ["People judgment", "Organizational instinct", "Calm under complexity"],
+      interest_tags: ["people", "wellness", "psychology"],
+      suggested_paths: [
+        { title: "People Ops / HR Business Partner", why: "Your instinct for people plus structure is exactly what scaling teams need.", first_step: "Talk to 3 people in People Ops roles about their day-to-day." },
+        { title: "Chief of Staff (early startup)", why: "Organizers who read people well are gold in fast-moving teams.", first_step: "Look for 'Chief of Staff' openings at 2 startups you admire." },
+        { title: "Org / Leadership Coach", why: "You naturally help groups function better — that's coachable into a career.", first_step: "Offer free coaching sessions to 3 people to build your first case studies." },
+      ],
+      mentor_nudge: "The skill of making a group of people work well together is undervalued — until a company doesn't have it. You already have it.",
+    },
+  };
+
+  // Default fallback profile if exact combo isn't scripted
+  const fallback = {
+    core_strengths: ["Curiosity", "Adaptability", "Self-awareness"],
+    interest_tags: ["general", "exploration"],
+    suggested_paths: [
+      { title: "Generalist / Operations role", why: "Your range of interests suits roles that touch many parts of a business.", first_step: "Take an informational interview with someone 2 steps ahead of you." },
+      { title: "Project / Program Coordinator", why: "Coordinators benefit from broad interests and steady follow-through.", first_step: "Volunteer to coordinate one small project this month." },
+      { title: "Independent / Freelance path", why: "Diverse interests often combine well in self-directed work.", first_step: "Offer one paid trial project to test the freelance path." },
+    ],
+    mentor_nudge: "You don't need to have it all figured out today. The next right step is usually smaller than it feels.",
+  };
+
+  const key1 = `${background}|${interest}`;
+  const matched = profiles[key1] || fallback;
+
+  const stageMap = {
+    "Student": "Student",
+    "Early career, feeling stuck": "Early Career",
+    "Mid-career, want a change": "Mid Career",
+    "Career changer": "Career Changer",
+    "Returning to work": "Returning",
+  };
+
+  return {
+    name_guess: null,
+    stage: stageMap[stage] || "Early Career",
+    core_strengths: matched.core_strengths,
+    interest_tags: matched.interest_tags,
+    suggested_paths: matched.suggested_paths,
+    mentor_nudge: matched.mentor_nudge,
+    peer_keywords: matched.interest_tags,
+  };
+}
+
+/* ====================== STATE ====================== */
+let state = {
+  phase: "intro", // intro | chat | results
+  messages: [],
+  loading: false,
+  advice: null,
+  peers: [],
+  selectedPeer: null,
+  progress: 0.1,
+  stepIndex: 0,      // which CONVO_SCRIPT step we're on
+  answers: {},        // collected answers keyed by CONVO_SCRIPT[i].key
+};
+
+const app = document.getElementById("app");
+
+/* ====================== SCRIPTED CHAT FLOW (offline) ====================== */
+function startChat() {
+  state.phase = "chat";
+  state.stepIndex = 0;
+  state.answers = {};
+  state.progress = 0.1;
+  const openingText = "Hey — glad you're here. Before any suggestions, I want to actually get you: your story, what pulls your attention, where you feel stuck.\n\n" + CONVO_SCRIPT[0].prompt;
+  state.messages = [{
+    role: "assistant",
+    content: openingText,
+    options: CONVO_SCRIPT[0].options,
+  }];
+  render();
+  Voice.speak(openingText);
+}
+
+function pickOption(optionText) {
+  if (state.loading) return;
+  const step = CONVO_SCRIPT[state.stepIndex];
+
+  // lock in the user's choice as a chat bubble
+  state.messages.push({ role: "user", content: optionText });
+  state.answers[step.key] = optionText;
+  state.loading = true;
+  state.progress = Math.min(0.15 + (state.stepIndex + 1) * 0.21, 0.97);
+  render();
+
+  // simulate a brief "thinking" beat for a natural feel, then advance
+  setTimeout(() => {
+    state.loading = false;
+    const nextIndex = state.stepIndex + 1;
+
+    if (nextIndex < CONVO_SCRIPT.length) {
+      state.stepIndex = nextIndex;
+      const nextStep = CONVO_SCRIPT[nextIndex];
+      const nextText = ACKS[Math.min(state.stepIndex - 1, ACKS.length - 1)] + "\n\n" + nextStep.prompt;
+      state.messages.push({
+        role: "assistant",
+        content: nextText,
+        options: nextStep.options,
+      });
+      render();
+      Voice.speak(nextText);
+    } else {
+      state.progress = 1;
+      const wrapText = "This is really helpful, thank you for sharing that. Give me a moment to put your map together…";
+      state.messages.push({ role: "assistant", content: wrapText });
+      render();
+      let adviceTriggered = false;
+      const triggerAdviceOnce = () => { if (!adviceTriggered) { adviceTriggered = true; generateAdvice(); } };
+      Voice.speak(wrapText, () => setTimeout(triggerAdviceOnce, 300));
+      // safety net in case TTS is unsupported/muted/blocked
+      setTimeout(triggerAdviceOnce, 1800);
+    }
+  }, 550);
+}
+
+const ACKS = [
+  "Got it, that gives me a clearer picture.",
+  "That's a great combination, noted.",
+  "Thank you for being honest about that.",
+];
+
+function pickOptionFromVoice() {
+  if (state.loading || Voice.isListening) return;
+  const step = CONVO_SCRIPT[state.stepIndex];
+  Voice.stopSpeaking(); // don't talk over the user
+  Voice.startListening((transcript) => {
+    const matched = matchTranscriptToOption(transcript, step.options);
+    pickOption(matched);
+  });
+  render();
+}
+
+function generateAdvice() {
+  if (state.phase !== "chat") return; // already advanced, ignore duplicate trigger
+  state.loading = true;
+  render();
+
+  // Deterministic, instant — no network call.
+  setTimeout(() => {
+    const parsed = buildAdviceFromAnswers(state.answers);
+    state.advice = parsed;
+
+    const keywords = (parsed.peer_keywords || []).concat(parsed.interest_tags || []).map(k => k.toLowerCase());
+    const matched = PEER_STORIES.filter(p =>
+      p.interests.some(i => keywords.some(k => i.includes(k) || k.includes(i)))
+    ).slice(0, 2);
+    state.peers = matched.length ? matched : [PEER_STORIES[0], PEER_STORIES[1]];
+    state.phase = "results";
+    state.loading = false;
+    render();
+    Voice.speak(parsed.mentor_nudge);
+  }, 600);
+}
+
+function resetApp() {
+  Voice.stopSpeaking();
+  Voice.stopListening();
+  state = { phase: "intro", messages: [], loading: false, advice: null, peers: [], selectedPeer: null, progress: 0.1, stepIndex: 0, answers: {} };
+  render();
+}
+
+function togglePeer(i) {
+  state.selectedPeer = state.selectedPeer === i ? null : i;
+  render();
+}
+
+/* ====================== RENDER HELPERS ====================== */
+function esc(str) {
+  if (str == null) return "";
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderIntro() {
+  const stops = STAGES.map((s, i) => `
+    <div class="route-stop">
+      <span class="route-stop-dot"></span>
+      <span class="route-stop-label">${esc(s)}</span>
+      ${i < STAGES.length - 1 ? '<span class="route-stop-line"></span>' : ''}
+    </div>`).join("");
+
+  return `
+  <div class="intro-page">
+    <div class="intro-grid"></div>
+    <div class="intro-inner">
+      <div class="top-row">
+        <span class="marker-dot"></span>
+        <span class="eyebrow">CAREER&nbsp;COMPASS</span>
+      </div>
+      <h1 class="hero-title">Find out who you become<br><span class="hero-title-accent">when you follow this.</span></h1>
+      <p class="hero-sub">A short conversation — not a quiz — that learns your background and interests, then shows you real people who stood where you're standing and where they ended up.</p>
+      <div class="route-strip">${stops}</div>
+      <button class="cta-btn ca-btn-primary" id="start-btn">Begin the conversation <span style="font-family:var(--mono)">→</span></button>
+      <p class="note">~4 minutes · nothing saved · no sign-up</p>
+    </div>
+  </div>`;
+}
+
+function renderChat() {
+  const bubbles = state.messages.map((m, i) => {
+    const lines = esc(m.content).split("\n").map(l => `<p>${l}</p>`).join("");
+    if (m.role === "user") {
+      return `<div class="user-row ca-fade"><div class="user-bubble">${lines}</div></div>`;
+    }
+    const isLast = i === state.messages.length - 1;
+    const showOptions = isLast && !state.loading && m.options && m.options.length;
+    const speakingNow = isLast && Voice.isSpeaking;
+    const waveform = speakingNow ? `<span class="wave-indicator"><span></span><span></span><span></span><span></span></span>` : "";
+    const optionsHtml = showOptions ? `
+      <div class="option-row ca-fade">
+        ${m.options.map(opt => `<button class="option-btn" data-option="${esc(opt)}">${esc(opt)}</button>`).join("")}
+        ${Voice.sttSupported ? `
+          <button class="mic-btn ${Voice.isListening ? 'mic-listening' : ''}" id="mic-btn" title="Speak your answer">
+            ${Voice.isListening ? `<span class="mic-pulse-ring"></span>🎙️ Listening…` : `🎤 Or speak your answer`}
+          </button>` : ""}
+      </div>` : "";
+    return `<div class="ai-row ca-fade"><span class="ai-marker">◆</span><div style="display:flex; flex-direction:column; gap:8px; max-width:82%;"><div class="ai-bubble" style="max-width:100%;">${lines}${waveform}</div>${optionsHtml}</div></div>`;
+  }).join("");
+
+  const typingIndicator = state.loading ? `
+    <div class="ai-row">
+      <span class="ai-marker">◆</span>
+      <div class="ai-bubble">
+        <span class="ca-typing" style="font-family:var(--mono); font-size:16px; letter-spacing:2px;">
+          <span>·</span><span>·</span><span>·</span>
+        </span>
+      </div>
+    </div>` : "";
+
+  return `
+  <div class="chat-page">
+    <div class="chat-shell">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <span class="marker-dot-small ca-pulse-dot"></span>
+          <span class="chat-header-title">Mapping your route</span>
+        </div>
+        <span class="chat-header-meta">${Math.round(state.progress * 100)}%</span>
+        <button class="mute-btn" id="mute-btn" title="${Voice.muted ? 'Unmute mentor voice' : 'Mute mentor voice'}">${Voice.muted ? "🔇" : "🔊"}</button>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${state.progress * 100}%"></div></div>
+      <div class="chat-body ca-scroll" id="chat-body">
+        ${bubbles}
+        ${typingIndicator}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderSection(label, title, bodyHtml) {
+  return `
+  <div class="section ca-fade">
+    <span class="section-dot"></span>
+    <div class="section-body">
+      <div class="section-label">${esc(label)}</div>
+      <h3 class="section-title">${esc(title)}</h3>
+      ${bodyHtml}
+    </div>
+  </div>`;
+}
+
+function renderResults() {
+  const advice = state.advice;
+  const tagRow = (advice.core_strengths || []).map(s => `<span class="strength-tag">${esc(s)}</span>`).join("");
+
+  const pathCards = (advice.suggested_paths || []).map((p, i) => `
+    <div class="path-card">
+      <div class="path-mono">${String(i + 1).padStart(2, "0")}</div>
+      <div>
+        <div class="path-title">${esc(p.title)}</div>
+        <div class="path-why">${esc(p.why)}</div>
+        <div class="path-step">FIRST STEP — <strong>${esc(p.first_step)}</strong></div>
+      </div>
+    </div>`).join("");
+
+  const peerCards = state.peers.map((peer, i) => {
+    const open = state.selectedPeer === i;
+    const expanded = open ? `
+      <div class="peer-expanded ca-fade">
+        <div class="peer-path">${esc(peer.path)}</div>
+        <div class="peer-insight">“${esc(peer.insight)}”</div>
+      </div>` : "";
+    return `
+      <div class="peer-card ca-peer-card" style="border-color:${open ? 'var(--amber)' : 'var(--border)'}" data-peer-idx="${i}">
+        <div class="peer-top">
+          <span class="peer-mono">${esc(peer.mono)}</span>
+          <div style="flex:1">
+            <div class="peer-name">${esc(peer.name)} <span class="peer-years">· ${peer.yearsAgo} yrs in</span></div>
+            <div class="peer-now">${esc(peer.nowRole)}</div>
+          </div>
+          <span class="peer-chevron" style="transform: rotate(${open ? 90 : 0}deg)">›</span>
+        </div>
+        <div class="peer-bg">Started as: ${esc(peer.background)}</div>
+        ${expanded}
+      </div>`;
+  }).join("");
+
+  return `
+  <div class="results-page">
+    <div class="results-inner">
+      <div class="results-header ca-fade">
+        <div class="top-row">
+          <span class="marker-dot"></span>
+          <span class="eyebrow">YOUR ROUTE REPORT</span>
+          <button class="mute-btn mute-btn-light" id="result-mute-btn" style="margin-left:auto;" title="${Voice.muted ? 'Unmute' : 'Mute'}">${Voice.muted ? "🔇" : "🔊"}</button>
+        </div>
+        <h2 class="results-title">${advice.name_guess ? esc(advice.name_guess) + ", here's" : "Here's"} what your map looks like</h2>
+        <p class="mentor-nudge">${esc(advice.mentor_nudge)} <button class="replay-btn" id="replay-btn" title="Replay">▶ Replay</button></p>
+      </div>
+
+      <div class="route-line-wrap">
+        <div class="route-line"></div>
+        ${renderSection("01 · COORDINATES", "Your core strengths", `<div class="tag-row">${tagRow}</div>`)}
+        ${renderSection("02 · ROUTES", "Paths worth exploring", `<div>${pathCards}</div>`)}
+        ${renderSection("03 · WAYPOINTS", "People who started where you are", `
+          <p class="peer-subtitle">Same interests, similar crossroads — tap to see how far the road went.</p>
+          <div style="display:flex; flex-direction:column; gap:10px;">${peerCards}</div>
+        `)}
+      </div>
+
+      <button class="restart-btn" id="restart-btn">↺ Start a new map</button>
+    </div>
+  </div>`;
+}
+
+/* ====================== MAIN RENDER ====================== */
+function render() {
+  if (state.phase === "intro") {
+    app.innerHTML = renderIntro();
+    document.getElementById("start-btn").addEventListener("click", startChat);
+  } else if (state.phase === "chat") {
+    app.innerHTML = renderChat();
+    document.querySelectorAll(".option-btn").forEach(btn => {
+      btn.addEventListener("click", () => pickOption(btn.getAttribute("data-option")));
+    });
+    const muteBtn = document.getElementById("mute-btn");
+    if (muteBtn) muteBtn.addEventListener("click", () => Voice.toggleMute());
+    const micBtn = document.getElementById("mic-btn");
+    if (micBtn) micBtn.addEventListener("click", () => pickOptionFromVoice());
+    const chatBody = document.getElementById("chat-body");
+    if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+  } else if (state.phase === "results" && state.advice) {
+    app.innerHTML = renderResults();
+    document.getElementById("restart-btn").addEventListener("click", resetApp);
+    const resultMuteBtn = document.getElementById("result-mute-btn");
+    if (resultMuteBtn) resultMuteBtn.addEventListener("click", () => Voice.toggleMute());
+    const replayBtn = document.getElementById("replay-btn");
+    if (replayBtn) replayBtn.addEventListener("click", () => Voice.speak(state.advice.mentor_nudge));
+    document.querySelectorAll("[data-peer-idx]").forEach(el => {
+      el.addEventListener("click", () => togglePeer(parseInt(el.getAttribute("data-peer-idx"), 10)));
+    });
+  }
+}
+
+render();
+</script>
+</body>
+</html>
